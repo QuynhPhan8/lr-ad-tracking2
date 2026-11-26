@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Modules\{{ module }}\Factories;
+
+use App\Modules\{{ module }}\Models\{{ model }};
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Modules\{{ module }}\Models\{{ model }}>
+ */
+class {{ model }}Factory extends Factory
+{
+    protected $model = {{ model }}::class;
+
+    public function definition(): array
+    {
+        return [
+            'name' => $this->faker->words(2, true),{{ slug }}
+            'parent_id' => null,{{ /slug }}{{ parent }}
+            'slug' => $this->faker->slug,{{ /parent }}{{ color }}
+            'color' => $this->faker->hexColor(),{{ /color }}{{ displayOrder }}
+            'display_order' => 0,{{ /displayOrder }}
+        ];
+    }
+}

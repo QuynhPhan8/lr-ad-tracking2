@@ -1,0 +1,16 @@
+<?php
+
+use App\Modules\{{ module }}\Controllers\Backend\{{ model }}Controller;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('{{ modelKebab }}')
+    ->name('{{ modelSnake }}.')
+    ->controller({{ model }}Controller::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/find/{id}', 'find')->name('find');
+        Route::post('/store', 'store')->name('store');
+        Route::put('/{item}', 'update')->name('update');
+        Route::delete('/{item}', 'destroy')->name('destroy');{{ autocomplete }}
+        Route::get('/autocomplete', 'autocomplete')->name('autocomplete');{{ /autocomplete }}
+});

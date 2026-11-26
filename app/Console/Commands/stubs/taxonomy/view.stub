@@ -1,0 +1,163 @@
+<script setup>
+import AppLayout from '@/Layouts/AppLayout.vue';
+import { ref } from 'vue';
+import { useForm } from '@inertiajs/vue3';
+
+import { GTable, GTableLinkEdit, GTableActionDelete } from '@/Components/Table/table';
+import GDialog from '@/Components/GDialog.vue';
+import { GTextInput, GSelect, {{ color }}GColorPicker{{ /color }} } from '@/Components/GForms/form';{{ color }}
+import GBadge from '@/Components/GBadge.vue';{{ /color }}
+
+const props = defineProps([
+    'tableData',
+    'tableOptions',{{ parent }}
+    'parentOptions',{{ /parent }}
+    'pageTitle',
+    'tableTitle',
+    'createTitle',
+    'editTitle',
+    'resourceName',
+    'routes',
+]);
+
+const title = props.pageTitle;
+const breadcrumb = [
+    { title: title },
+];
+
+const formDialog = ref(null);
+const formMode = ref('create');{{ parent }}
+const parentOptions2 = ref(props.parentOptions);{{ /parent }}
+
+const form = useForm({
+    id: 0,{{ parent }}
+    parent_id: null,{{ /parent }}
+    name: '',{{ slug }}
+    slug: '',{{ /slug }}{{ displayOrder }}
+    display_order: 0,{{ /displayOrder }}{{ color }}
+    color: '',{{ /color }}
+});
+
+function getFormTitle()
+{
+    return formMode.value === 'create' ? props.createTitle : props.editTitle
+}
+
+function openCreateForm()
+{
+    form.reset();
+    formMode.value = 'create';{{ parent }}
+    parentOptions2.value = props.parentOptions;{{ /parent }}
+    formDialog.value.showModal();
+}
+
+function openEditForm(item)
+{
+    form.processing = true;
+    axios.get(route(props.routes.find, item.id))
+        .then((response) => {
+            let cat = response.data;
+            form.id = cat.item.id;{{ parent }}
+            form.parent_id = cat.item.parent_id;{{ /parent }}
+            form.name = cat.item.name;{{ slug }}
+            form.slug = cat.item.slug;{{ /slug }}{{ displayOrder }}
+            form.display_order = cat.item.display_order;{{ /displayOrder }}{{ color }}
+            form.color = cat.item.color;{{ /color }}
+
+            formMode.value = 'edit';{{ parent }}
+            parentOptions2.value = response.data.parentOptions;{{ /parent }}
+            formDialog.value.showModal();
+            form.processing = false;
+        });
+}
+
+function submitForm()
+{
+    if (formMode.value == 'edit') {
+        form.put(route(props.routes.update, form.id), {
+            onSuccess: () => {
+                form.reset();
+                formDialog.value.close();
+            }
+        });
+    } else {
+        form.post(route(props.routes.store), {
+            onSuccess: () => {
+                form.reset();
+                formDialog.value.close();
+            }
+        });
+    }
+}
+
+</script>
+
+<template>
+    <AppLayout :title="title" :breadcrumb="breadcrumb">
+
+        <GCard>
+            <template #title>{{ tableTitle }}</template>
+
+            <GTable class="table-data"
+                v-bind="{ ...tableOptions, ...tableData }"
+            >
+
+                <template #toolbarRight>
+                    <button class="button is-primary" @click.prevent="openCreateForm">
+                        {{ __('table.add_new') }}
+                    </button>
+                </template>
+
+                <template v-slot:cell-name="{ row }">{{ nocolor }}
+                    <a href="#" @click.prevent="openEditForm(row)">{{ row.name }}</a>{{ /nocolor }}{{ color }}
+                    <GBadge :color="row.color">{{ row.name }}</GBadge>{{ /color }}
+                </template>
+
+                <template v-slot:cell-actions="{ row }">
+                    <GTableLinkEdit type="button" @click.prevent="openEditForm(row)" />
+                    <GTableActionDelete
+                        :action-url="route(props.routes.delete, row.id)"
+                        :confirm-item="row.name"
+                        :confirm-title="resourceName"
+                    />
+                </template>
+            </GTable>
+        </GCard>
+    </AppLayout>
+
+    <GDialog ref="formDialog">
+        <template #title>
+            {{ getFormTitle() }}
+        </template>
+        <template #content>
+            <GForm id="formEdit" @submit="submitForm">
+                <GField :label="__('Tên')" for="name" :error="form.errors.name" required>
+                    <GTextInput autofocus id="name" v-model="form.name" />
+                </GField>{{ slug }}
+
+                <GField :label="__('Slug')" for="slug" :error="form.errors.slug">
+                    <GTextInput id="slug" v-model="form.slug" />
+                </GField>{{ /slug }}{{ parent }}
+
+                <GField :label="__('Thuộc về')" for="parent_id" :error="form.errors.parent_id">
+                    <GSelect id="parent_id" v-model="form.parent_id"
+                        :options="parentOptions2"
+                    />
+                </GField>{{ /parent }}{{ displayOrder }}
+
+                <GField :label="__('Thứ tự')" for="display_order" :error="form.errors.display_order" required>
+                    <GTextInput type="number" id="display_order" v-model="form.display_order" />
+                </GField>{{ /displayOrder }}{{ color }}
+
+                <GField :label="__('Color')" for="color" :error="form.errors.color">
+                    <GColorPicker id="color" v-model="form.color" />
+                </GField>{{ /color }}
+            </GForm>
+        </template>
+        <template #footer>
+            <button class="button is-primary mr-2" :disabled="form.processing" form="formEdit">{{ __('Lưu lại') }}</button>
+            <button class="button" :disabled="form.processing" @click.prevent="formDialog.close()">{{ __('Huỷ') }}</button>
+        </template>
+
+    </GDialog>
+</template>

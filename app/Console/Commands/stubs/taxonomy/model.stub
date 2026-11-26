@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Modules\{{ module }}\Models;
+{{ color }}
+use App\Modules\Core\Models\Traits;{{ /color }}{{ factory }}
+use App\Modules\{{ module }}\Factories\{{ model }}Factory;{{ /factory }}
+use Illuminate\Database\Eloquent\Builder;{{ factory }}
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;{{ /factory }}
+use Illuminate\Database\Eloquent\Model;{{ parent }}
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;{{ /parent }}{{ slug }}
+use Spatie\Sluggable\HasSlug;
+use Spatie\Sluggable\SlugOptions;{{ /slug }}
+
+class {{ model }} extends Model
+{ {{ factory }}
+    use HasFactory;{{ /factory }}{{ slug }}
+    use HasSlug;{{ /slug }}{{ color }}
+    use HasColor;{{ /color }}
+    {{ table }}
+    protected $fillable = [
+        'name',{{ slug }}
+        'slug',{{ /slug }}{{ parent }}
+        'parent_id',{{ /parent }}{{ color }}
+        'color',{{ /color }}{{ displayOrder }}
+        'display_order',{{ /displayOrder }}
+    ];{{ factory }}
+
+    protected static function newFactory(): Factory
+    {
+        return {{ model }}Factory::new();
+    }{{ /factory }}
+
+    /*=============================================
+    =            Attributes
+    =============================================*/
+
+    /*=============================================
+    =            Relationships
+    =============================================*/
+{{ parent }}
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }{{ /parent }}
+
+    /*=============================================
+    =            Scopes
+    =============================================*/
+
+    /*=============================================
+    =            Methods
+    =============================================*/{{ slug }}
+    public function getSlugOptions(): SlugOptions
+    {
+        return SlugOptions::create()
+            ->generateSlugsFrom('name')
+            ->saveSlugsTo('slug')
+            ->preventOverwrite();
+    }{{ /slug }}
+
+    public function toOption()
+    {
+        return [
+            'value' => $this->id,
+            'label' => $this->name,
+        ];
+    }
+}

@@ -1,0 +1,9 @@
+node_modules/
+vendor/
+public/hot
+public/storage
+.env
+.env.*
+!.env.example
+.vscode/
+*.zip

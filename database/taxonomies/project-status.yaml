@@ -1,0 +1,10 @@
+name: ProjectStatus
+module: Project
+table: "project_statuses"
+tree: false
+slug: false
+color: true
+order: true
+factory: false
+paging: false
+autocomplete: false

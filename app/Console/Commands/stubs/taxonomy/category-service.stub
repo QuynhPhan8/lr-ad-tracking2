@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Modules\{{ module }}\Services;
+
+use App\Exceptions\GeneralCrudException;
+use App\Exceptions\IntegrityConstraintViolationOnDeleteException;
+use App\Modules\{{ module }}\Models\{{ model }};
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class {{ model }}Service
+{
+    private $resourceName = '{{ modelLabel }}';
+
+    public function getList(Request $request)
+    {
+        $query = {{ model }}::query(){{ displayOrder }}
+            ->orderBy('display_order'){{ /displayOrder }}
+            ->orderBy('name');
+
+        $list = $query->get();
+        $tree = $this->buildTermsTree($list, true);
+
+        return $tree;
+    }
+
+    public function getAsOptions(bool $hasPlaceholder = false, int $exclude = null): Collection
+    {
+        $query = {{ model }}::query()
+            ->when($exclude, function ($query, $exclude) {
+                $query->where('id', '!=', $exclude);
+            }){{ displayOrder }}
+            ->orderBy('display_order'){{ /displayOrder }}
+            ->orderBy('name');
+
+        $list = $query->get();
+        $tree = $this->buildTermsTree($list, true)->transformToOptions();
+
+        if ($hasPlaceholder) {
+            $tree->addSelectPlaceholder(__($this->resourceName));
+        }
+
+        return $tree;
+    }
+
+    public function findById(int $id)
+    {
+        return {{ model }}::find($id);
+    }
+
+    public function store(array $data)
+    {
+        if (blank($data)) {
+            return null;
+        }
+
+        $item = null;
+
+        try {
+            $item = {{ model }}::create($data);
+
+        } catch (\Throwable $ex) {
+            Log::error($ex);
+            throw new GeneralCrudException('create', __($this->resourceName), $ex);
+        }
+
+        return $item;
+    }
+
+    public function update({{ model }} $term, array $data)
+    {
+        if (blank($data)) {
+            return $term;
+        }
+
+        try {
+            $term->update($data);
+        } catch (\Throwable $ex) {
+            Log::error($ex);
+            throw new GeneralCrudException('update', __($this->resourceName), $ex);
+        }
+
+        return $term;
+    }
+
+    public function delete({{ model }} $item): bool
+    {
+        DB::beginTransaction();
+
+        try {
+            $id = $item->id;
+            $parentId = $item->parent_id;
+            {{ model }}::where('parent_id', '=', $id)->update(['parent_id' => $parentId]);
+
+            if ($item->delete()) {
+                DB::commit();
+
+                return true;
+            }
+        } catch (QueryException $ex) {
+            DB::rollBack();
+            if ($ex->getCode() == '23000') {
+                throw new IntegrityConstraintViolationOnDeleteException($ex);
+            }
+        } catch (\Throwable $ex) {
+            DB::rollBack();
+            Log::error($ex);
+            throw new GeneralCrudException('delete', __($this->resourceName), $ex);
+        }
+
+        return false;
+    }
+
+    /**
+     * Chuyển terms thành dạng tree
+     *
+     * @param  \Illuminate\Database\Eloquent\Collection  $terms
+     * @param  bool  $isFlat Chỉ sắp xếp theo thứ tự parent - child chứ không làm thành tree nhiều cấp
+     * @return \Illuminate\Support\Collection
+     */
+    private function buildTermsTree($terms, bool $isFlat = false)
+    {
+        $makeTree = function ($elements, $parentId = 0, $level = 0, $prefix = '—') use (&$makeTree, $isFlat) {
+            $branch = [];
+
+            foreach ($elements as $element) {
+
+                if ($element->parent_id == $parentId) {
+                    $children = $makeTree($elements, $element->id, $level + 1);
+
+                    if ($isFlat) {
+                        if ($parentId > 0) {
+                            $newPrefix = str_repeat($prefix.' ', $level);
+                            $element->name = $newPrefix.$element->name;
+                        }
+
+                        $branch[] = $element;
+                        $branch = array_merge($branch, $children);
+                    } else {
+                        if ($children) {
+                            $element->childNodes = $children;
+                        } else {
+                            $element->childNodes = [];
+                        }
+
+                        $branch[] = $element;
+                    }
+                }
+            }
+
+            return $branch;
+        };
+
+        $tree = collect($makeTree($terms->all()));
+
+        return $tree;
+    }
+}

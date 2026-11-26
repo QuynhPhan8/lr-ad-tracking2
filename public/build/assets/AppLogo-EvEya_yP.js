@@ -1,0 +1,1 @@
+import{o as n,e as c,g as s,u as o,bS as e}from"./app-CyYNpgLh.js";const l=["src"],a=["src"],i={__name:"AppLogo",setup(p){return(r,_)=>(n(),c("span",null,[s("img",{src:o(e)().props.app_logo,class:"hidden md:inline-block"},null,8,l),s("img",{src:o(e)().props.app_logo_mobile,class:"inline-block md:hidden"},null,8,a)]))}};export{i as _};

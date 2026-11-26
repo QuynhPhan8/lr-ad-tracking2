@@ -1,0 +1,11 @@
+.avatar {
+    @apply rounded-full h-20 w-20 object-cover ring-2 ring-white;
+
+    &.is-sm {
+        @apply h-8 w-8;
+    }
+}
+
+.avatar-stack {
+    @apply flex -space-x-3;
+}

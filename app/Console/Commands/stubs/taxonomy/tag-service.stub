@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Modules\{{ module }}\Services;
+
+use App\Exceptions\GeneralCrudException;
+use App\Exceptions\IntegrityConstraintViolationOnDeleteException;
+use App\Modules\{{ module }}\Models\{{ model }};
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+class {{ model }}Service
+{
+    private $resourceName = '{{ modelLabel }}';
+
+    public function getList(Request $request)
+    {
+        $query = {{ model }}::query(){{ paging }}
+            ->when($request->input('filter.search'), function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', '%'.$search.'%');
+                });
+            }){{ /paging }}
+            ->when($request->input('sort.by'), function ($query, $sortBy) use ($request) {
+                $allowed = ['id', 'name', 'display_order'];
+                $sortOrder = $request->input('sort.order') === 'desc' ? $request->input('sort.order') : 'asc';
+
+                if (in_array($sortBy, $allowed)) {
+                    $query->orderBy($sortBy, $sortOrder);
+                }
+            }, function ($query) {
+                $query->{{ orderBy }};
+            });
+
+        return $query->{{ queryMethod }}(function ($item) {
+            return [
+                'id' => $item->id,
+                'name' => $item->name,{{ slug }}
+                'slug' => $item->slug,{{ /slug }}{{ displayOrder }}
+                'display_order' => $item->display_order,{{ /displayOrder }}{{ color }}
+                'color' => $item->color,
+                'badge' => $item->toBadge(),{{ /color }}
+            ];
+        });
+    }{{ autocomplete }}
+
+    public function getAsOptions($search)
+    {
+        return {{ model }}::query()
+            ->where('name', 'like', '%'.$search.'%')
+            ->{{ orderBy }}
+            ->limit(10)
+            ->get()
+            ->transformToOptions()
+            ->all();
+    }{{ /autocomplete }}
+    {{ noautocomplete }}
+    public function getAsOptions(bool $hasPlaceholder = false)
+    {
+        $list = {{ model }}::query()
+            ->{{ orderBy }}
+            ->get()
+            ->transformToOptions();
+
+        if ($hasPlaceholder) {
+            $list->addSelectPlaceholder(__($this->resourceName));
+        }
+
+        return $list->all();
+    }{{ /noautocomplete }}
+
+    public function findById(int $id)
+    {
+        return {{ model }}::find($id);
+    }
+
+    public function store(array $data)
+    {
+        if (blank($data)) {
+            return null;
+        }
+
+        $item = null;
+
+        try {
+            $item = {{ model }}::create($data);
+
+        } catch (\Throwable $ex) {
+            Log::error($ex);
+            throw new GeneralCrudException('create', __($this->resourceName), $ex);
+        }
+
+        return $item;
+    }
+
+    public function update({{ model }} $term, array $data)
+    {
+        if (blank($data)) {
+            return $term;
+        }
+
+        try {
+            $term->update($data);
+        } catch (\Throwable $ex) {
+            Log::error($ex);
+            throw new GeneralCrudException('update', __($this->resourceName), $ex);
+        }
+
+        return $term;
+    }
+
+    public function delete({{ model }} $item): bool
+    {
+        try {
+            if ($item->delete()) {
+                return true;
+            }
+        } catch (QueryException $ex) {
+            DB::rollBack();
+            if ($ex->getCode() == '23000') {
+                throw new IntegrityConstraintViolationOnDeleteException($ex);
+            }
+        } catch (\Throwable $ex) {
+            DB::rollBack();
+            Log::error($ex);
+            throw new GeneralCrudException('delete', __($this->resourceName), $ex);
+        }
+
+        return false;
+    }
+}

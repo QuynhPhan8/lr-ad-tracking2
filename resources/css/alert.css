@@ -1,0 +1,77 @@
+.alert {
+    @apply flex py-2 px-4 rounded-lg bg-gray-50 text-gray-800 ring-1 ring-inset ring-gray-600/20;
+
+    &.is-primary {
+        @apply bg-primary-50 text-primary-600 ring-primary-600/20;
+    }
+
+    &.is-danger {
+        @apply bg-rose-50 text-rose-600 ring-rose-600/20;
+    }
+
+    &.is-warning {
+        @apply bg-amber-50 text-amber-600 ring-amber-600/20;
+    }
+
+    &.is-success {
+        @apply bg-green-50 text-green-600 ring-green-600/20;
+    }
+
+    &.is-info {
+        @apply bg-blue-50 text-blue-600 ring-blue-600/20;
+    }
+}
+
+.confirm-dialog {
+    @apply w-full inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:align-middle sm:max-w-lg sm:w-full;
+}
+
+.confirm-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.confirm-dialog-body {
+    @apply sm:flex sm:items-start px-4 pt-5 pb-4 sm:p-6 sm:pb-4;
+}
+
+.confirm-dialog-icon {
+    @apply mx-auto flex flex-grow-0 flex-shrink-0 items-center justify-center h-14 w-14 rounded-full bg-amber-100;
+
+    svg {
+        @apply h-8 w-8 text-amber-500
+    }
+}
+
+.confirm-dialog-content {
+    @apply mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left space-y-2 flex-grow;
+}
+
+.confirm-dialog-title {
+    @apply text-lg leading-6 font-medium text-gray-900;
+}
+
+.confirm-dialog-footer {
+    @apply bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:justify-center space-x-2;
+}
+
+.confirm-dialog-button--true {
+    @apply text-white bg-amber-500 border-amber-500 hover:bg-amber-600 focus:border-amber-600 focus:ring-amber-200;
+}
+
+.confirm-dialog-button--false {
+    color: hsl(215 6% 40% / 1);
+}
+
+.confirm-dialog.is-danger {
+    .confirm-dialog-icon {
+        @apply bg-red-100;
+
+        svg {
+            @apply text-red-500
+        }
+    }
+
+    .confirm-dialog-button--true {
+        @apply text-white bg-red-500 border-red-500 hover:bg-red-600 focus:border-red-600 focus:ring-red-200;
+    }
+}

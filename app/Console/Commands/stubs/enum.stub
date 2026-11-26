@@ -1,0 +1,18 @@
+<?php
+
+namespace {{ namespace }};
+
+use App\Modules\Core\Enums\HasLabel;
+use App\Modules\Core\Enums\InteractWithEnum;
+
+enum {{ class }}: string implements HasLabel
+{
+    use InteractWithEnum;
+
+    public function getLabel(): string
+    {
+        return match ($this) {
+
+        };
+    }
+}

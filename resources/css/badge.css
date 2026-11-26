@@ -1,0 +1,36 @@
+.badge {
+    --badge-bg: theme('colors.gray.200');
+    --badge-color: theme('colors.gray.600');
+
+    @apply rounded-md inline-block font-medium;
+    background-color: var(--badge-bg);
+    color: var(--badge-color);
+    line-height: 1;
+    padding: 0.375em 0.5em;
+    font-size: .85em;
+
+    &.is-primary {
+        --badge-bg: theme('colors.primary.200');
+        --badge-color: theme('colors.primary.600');
+    }
+
+    &.is-red, &.is-danger {
+        --badge-bg: theme('colors.rose.200');
+        --badge-color: theme('colors.rose.600');
+    }
+
+    &.is-orange, &.is-warning {
+        --badge-bg: theme('colors.amber.200');
+        --badge-color: theme('colors.amber.600');
+    }
+
+    &.is-green, &.is-success {
+        --badge-bg: theme('colors.green.200');
+        --badge-color: theme('colors.green.600');
+    }
+
+    &.is-blue, &.is-info {
+        --badge-bg: theme('colors.blue.200');
+        --badge-color: theme('colors.blue.600');
+    }
+}

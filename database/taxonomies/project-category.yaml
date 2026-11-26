@@ -1,0 +1,10 @@
+name: ProjectCategory
+module: Project
+table: "project_categories"
+tree: true
+slug: true
+color: false
+order: true
+factory: true
+paging: false
+autocomplete: false

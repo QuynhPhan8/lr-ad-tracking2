@@ -1,0 +1,69 @@
+[data-tooltip] {
+    position: relative;
+}
+
+/* span[data-tooltip]:not(.g-badge) {
+    border-bottom: 1px dotted #4b5563;
+} */
+
+#tooltip {
+    background: #475569;
+    border-radius: 5px;
+    color: #FFF;
+    font-size: .85rem;
+    padding: 4px 8px;
+    pointer-events: none;
+    z-index: 999;
+    max-width: 300px;
+}
+
+[data-tooltip]::before {
+    background: #475569;
+    border-radius: 5px;
+    color: #FFF;
+    content: attr(data-tooltip);
+    font-size: .85rem;
+    display: none;
+    left: attr(data-left);
+    opacity: 0;
+    padding: 4px 8px;
+    margin-top: -2px;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    /* transform: translate(-50%, 0%); */
+    white-space: nowrap;
+    width: auto;
+    z-index: 2;
+    -webkit-transition: all .15s ease-out;
+    transition: all .15s ease-out;
+}
+
+[data-tooltip]:hover:before {
+    opacity: 1;
+    transform: translate(-50%, -100%);
+    display: inline-block;
+}
+
+[data-tooltip][tooltip-align-right]:before {
+    left: auto;
+    right: 0;
+    transform: translate(0%, 0%);
+}
+
+[data-tooltip][tooltip-align-right]:hover:before {
+    opacity: 1;
+    transform: translate(0%, -100%);
+}
+
+[data-tooltip][tooltip-align-left]:before {
+    right: auto;
+    left: 0;
+    transform: translate(0%, 0%);
+}
+
+[data-tooltip][tooltip-align-left]:hover:before {
+    opacity: 1;
+    transform: translate(0%, -100%);
+}
+

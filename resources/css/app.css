@@ -1,0 +1,96 @@
+/* @tailwind base;
+@tailwind components;
+@tailwind utilities; */
+
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import './button.css';
+@import './form.css';
+@import './table.css';
+@import './tabs.css';
+@import './nav.css';
+@import './alert.css';
+/* @import './badge.css'; */
+@import './tooltip.css';
+@import './avatar.css';
+@import "tailwindcss/utilities";
+@import "./site.css";
+
+[x-cloak] {
+    display: none;
+}
+
+@layer base {
+    a {
+        /* @apply text-indigo-700 hover:text-indigo-600; */
+        color: hsl(207 80% 40% / 1);
+    }
+
+    button {
+        text-transform: inherit;
+    }
+
+    strong, b {
+        font-weight: 700;
+    }
+
+    svg {
+        display: inline-block;
+    }
+}
+
+.has-loading-indicator.is-loading {
+    position: relative;
+
+    /* backdrop */
+    &:before {
+        content: " ";
+        display: block;
+        background: rgba(255, 255, 255, 0.5);
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 9;
+    }
+
+    /* loading indicator */
+    &:after {
+        content: " ";
+        display: block;
+        width: 2rem;
+        height: 2rem;
+        border: 0.25em solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        @apply animate-spin text-indigo-500;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 5px;
+    height: 8px;
+    background-color: #fff;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #aab7cf;
+}
+
+.custom-scrollbar {
+    scroll-behavior: smooth;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 5px;
+    height: 8px;
+    background-color: #fff;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #aab7cf;
+}

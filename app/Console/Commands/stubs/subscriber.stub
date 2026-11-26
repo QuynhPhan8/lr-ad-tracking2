@@ -1,0 +1,19 @@
+<?php
+namespace {{ namespace }};
+
+use Illuminate\Contracts\Events\Dispatcher;
+
+class {{ class }}
+{
+    public function handleEvent(Event $event)
+    {
+
+    }
+
+    public function subscribe(Dispatcher $events): array
+    {
+        return [
+            Event::class => 'handleEvent',
+        ];
+    }
+}

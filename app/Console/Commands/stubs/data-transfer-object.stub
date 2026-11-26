@@ -1,0 +1,34 @@
+<?php
+
+namespace DummyNamespace;
+
+use DummyModelNamespace;
+
+final class DummyClass
+{
+    public function __construct(
+        {{ properties }}
+    )
+    { }
+
+    public static function fromArray(array $array)
+    {
+        return new static(
+            {{ fromArray }}
+        );
+    }
+
+    public static function fromModel(DummyModel $model)
+    {
+        return new static(
+            {{ fromModel }}
+        );
+    }
+
+    public function toArray()
+    {
+        return [
+            {{ toArray }}
+        ];
+    }
+}

@@ -1,0 +1,16 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+use Illuminate\Foundation\Events\Dispatchable;
+
+class {{ class }} implements ShouldDispatchAfterCommit
+{
+    use Dispatchable;
+
+    public function __construct()
+    {
+        //
+    }
+}

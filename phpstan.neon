@@ -1,0 +1,22 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+
+    paths:
+        - app/
+
+    # Level 10 is the highest level
+    level: 5
+
+    ignoreErrors:
+        - identifier: property.notFound
+        - identifier: new.static
+        - identifier: argument.unresolvableType
+        - '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:removeByGroup\(\)\.$#'
+        - '#^Call to an undefined static method Illuminate\\Support\\Facades\\Cache\:\:rememberWithGroup\(\)\.$#'
+        - '#^PHPDoc tag @var with type Illuminate\\Support\\Carbon is not subtype of native type \$this\(App\\Providers\\MacroServiceProvider\)\.$#'
+
+    excludePaths:
+        - ./*/*/MenuTypeHocPhan.php

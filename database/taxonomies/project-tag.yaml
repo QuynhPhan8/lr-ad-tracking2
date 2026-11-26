@@ -1,0 +1,10 @@
+name: ProjectTag
+module: Project
+table: "project_tags"
+tree: false
+slug: false
+color: false
+order: false
+factory: true
+paging: true
+autocomplete: true

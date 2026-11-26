@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Modules\{{ module }}\Controllers\Backend;
+
+use App\Http\Controllers\Controller;
+use App\Modules\{{ module }}\Models\{{ model }};
+use App\Modules\{{ module }}\Services\{{ model }}Service;
+use App\ViewModels\TableComponent\Column;
+use App\ViewModels\TableComponent\FilterItem;
+use App\ViewModels\TableComponent\TableData;
+use App\ViewModels\TableComponent\TableOptions;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;{{ slug }}
+use Illuminate\Validation\Rule;{{ /slug }}
+use Inertia\Inertia;
+
+class {{ model }}Controller extends Controller
+{
+    private $resourceName = '{{ resourceName }}';
+
+    private $managePermission = '{{ permission }}';
+
+    private $routes = [
+        'index' => 'backend.{{ modelRouteName }}.index',
+        'find' => 'backend.{{ modelRouteName }}.find',
+        'store' => 'backend.{{ modelRouteName }}.store',
+        'update' => 'backend.{{ modelRouteName }}.update',
+        'delete' => 'backend.{{ modelRouteName }}.destroy',
+    ];
+
+    public function __construct(
+        private {{ model }}Service $resourceService,
+    ) {
+    }
+
+    public function index(Request $request)
+    {
+        Gate::authorize($this->managePermission);
+
+        $list = $this->resourceService->getList($request);{{ nopaging }}
+
+        $tableData = TableData::make()
+            ->setRows($list);{{ /nopaging }} {{ paging }}
+
+        $tableData = TableData::make()
+            ->setSort($request->input('sort'))
+            ->setFilter($request->input('filter'))
+            ->setList($list);{{ /paging }}
+
+        $columns = [
+            Column::make('id', 'ID'),
+            Column::make('name', __('Tên'))->mobile(),{{ displayOrder }}
+            Column::make('display_order', __('Thứ tự')),{{ /displayOrder }}{{ slug }}
+            Column::make('slug', __('Slug')),{{ /slug }}
+        ];{{ parent }}
+
+        $parentOptions = $this->resourceService->getAsOptions(true);{{ /parent }}{{ paging }}
+
+        $filters = [
+            FilterItem::make('text', 'search')->label(__('Tìm kiếm')),
+        ];{{ /paging }}
+
+        return Inertia::render('Backend/{{ module }}/{{ model }}Index', [
+            'tableData' => $tableData,{{ nopaging }}
+            'tableOptions' => function () use ($columns) {
+                return TableOptions::make()
+                    ->setColumns($columns);
+            },{{ /nopaging }}{{ paging }}
+            'tableOptions' => function () use ($columns, $filters) {
+                return TableOptions::make()
+                    ->setColumns($columns)
+                    ->setFilterForm($filters);
+            },{{ /paging }}{{ parent }}
+            'parentOptions' => $parentOptions,{{ /parent }}
+            'pageTitle' => __('Quản lý :name', ["name" => __($this->resourceName)]),
+            'tableTitle' => __('Danh sách :name', ["name" => __($this->resourceName)]),
+            'createTitle' => __('Thêm mới :name', ["name" => __($this->resourceName)]),
+            'editTitle' => __('Chỉnh sửa :name', ["name" => __($this->resourceName)]),
+            'resourceName' => __($this->resourceName),
+            'routes' => $this->routes,
+        ]);
+    }
+
+    public function find(int $id): JsonResponse
+    {
+        $item = $this->resourceService->findById($id);{{ parent }}
+        $parentOptions = $this->resourceService->getAsOptions(true, $id);{{ /parent }}
+
+        return $this->respondWithSuccess([
+            'item' => $item,{{ parent }}
+            'parentOptions' => $parentOptions,{{ /parent }}
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        Gate::authorize($this->managePermission);
+
+        $validated = $request->validate([{{ parent }}
+            'parent_id' => ['nullable', 'numeric'],{{ /parent }}
+            'name' => ['required', 'string', 'max:255'],{{ displayOrder }}
+            'display_order' => ['required', 'numeric'],{{ /displayOrder }}{{ color }}
+            'color' => ['nullable','string','max:20'],{{ /color }}{{ slug }}
+            'slug' => ['nullable', 'string', 'max:255', 'unique:tags'],{{ /slug }}
+        ]);
+
+        $this->resourceService->store($validated);
+
+        return redirect()->route($this->routes['index'])
+            ->flashStoreSuccess(__($this->resourceName));
+    }
+
+    public function update(Request $request, {{ model }} $item)
+    {
+        Gate::authorize($this->managePermission);
+
+        $validated = $request->validate([{{ parent }}
+            'parent_id' => ['nullable', 'numeric'],{{ /parent }}
+            'name' => ['required', 'string', 'max:255'],{{ displayOrder }}
+            'display_order' => ['required', 'numeric'],{{ /displayOrder }}{{ color }}
+            'color' => ['nullable','string','max:20'],{{ /color }}{{ slug }}
+            'slug' => [
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('tags')->ignore($item)
+            ],{{ /slug }}
+        ]);
+
+        $this->resourceService->update($item, $validated);
+
+        return redirect()->back()
+            ->flashUpdateSuccess(__($this->resourceName));
+    }
+
+    public function destroy(Request $request, {{ model }} $item)
+    {
+        Gate::authorize($this->managePermission);
+
+        $this->resourceService->delete($item);
+
+        return redirect()->back()
+            ->flashDeleteSuccess(__($this->resourceName));
+    }{{ autocomplete }}
+
+    public function autocomplete(Request $request): JsonResponse
+    {
+        $search = $request->input('search');
+
+        $result = $this->resourceService->getAsOptions($search);
+
+        return response()->json([
+            'data' => $result,
+        ]);
+    }{{ /autocomplete }}
+}
