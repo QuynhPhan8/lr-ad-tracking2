@@ -52,7 +52,7 @@ function getMonth() {
             </div>
 
             <!-- đơn hàng -->
-            <div class="grid grid-cols-6 gap-4">
+            <div class="grid grid-cols-7 gap-4">
                 <div class="p-6 bg-white border-b border-gray-200 rounded-lg">
                     <h2 class="text-heading text-lg text-center leading-tight font-semibold mb-2">Tổng số bill</h2>
                     <h6 class="text-heading text-xl text-center leading-tight font-semibold">{{ donHang.tong_don_hang }}
@@ -80,8 +80,13 @@ function getMonth() {
                     </h6>
                 </div>
                 <div v-if="role === 'admin'" class="p-6 bg-white border-b border-gray-200 rounded-lg">
-                    <h2 class="text-heading text-lg text-center leading-tight font-semibold mb-2">Lợi Nhuận</h2>
+                    <h2 class="text-heading text-lg text-center leading-tight font-semibold mb-2">LN đã trừ CP</h2>
                     <h6 class="text-heading text-xl text-center leading-tight font-semibold">{{ donHang.loi_nhuan }}
+                    </h6>
+                </div>
+                <div v-if="role === 'admin'" class="p-6 bg-white border-b border-gray-200 rounded-lg">
+                    <h2 class="text-heading text-lg text-center leading-tight font-semibold mb-2">LN gộp tổng</h2>
+                    <h6 class="text-heading text-xl text-center leading-tight font-semibold">{{ donHang.loi_nhuan_gop }}
                     </h6>
                 </div>
                 <div v-if="role === 'admin'" class="p-6 bg-white border-b border-gray-200 rounded-lg">

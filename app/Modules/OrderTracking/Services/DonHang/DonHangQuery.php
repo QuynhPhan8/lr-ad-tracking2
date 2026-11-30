@@ -380,8 +380,9 @@ class DonHangQuery
         $total = $query->clone()
             ->select([
                 DB::raw('sum(chargeable_weight) as sum_chargeable_weight'),
-                DB::raw('SUM(COALESCE(cuoc_ban, 0)) + SUM(COALESCE(cuoc_ban_le, 0)) + SUM(COALESCE(phu_thu, 0)) - SUM(COALESCE(giam_gia, 0)) as sum_tong_cuoc_ban'),
+                DB::raw('SUM((COALESCE(cuoc_ban, 0) + COALESCE(cuoc_ban_le, 0) + COALESCE(phu_thu, 0) - COALESCE(giam_gia, 0)) * (100 + COALESCE(vat, 0)) / 100) as sum_tong_cuoc_ban'),
                 DB::raw('sum(loi_nhuan) as sum_loi_nhuan'),
+                DB::raw('sum(loi_nhuan_gop_tong) as sum_loi_nhuan_gop_tong'),
                 DB::raw('sum(cuoc_dai_ly) as sum_cuoc_dai_ly'),
                 DB::raw('SUM(CASE WHEN don_hangs.da_thanh_toan_dai_ly = 0 THEN cuoc_dai_ly ELSE 0 END) AS sum_cuoc_dai_ly_unpaid'),
                 DB::raw('SUM(CASE WHEN don_hangs.da_thanh_toan = 0
@@ -494,12 +495,14 @@ class DonHangQuery
         $doanhThu = $total->sum_tong_cuoc_ban ?? 0;
         $cuocDL = $total->sum_cuoc_dai_ly ?? 0;
         $loiNhuanTheoCDL = $totalLoiNhuan - $tongChiPhi;
-        $tiSuatLN = $doanhThu > 0 ? ($loiNhuanTheoCDL / $doanhThu) * 100 : 0;
+        $loiNhuanGopKhongTru = $total->sum_loi_nhuan_gop_tong ?? 0;
+        $tiSuatLN = $doanhThu > 0 ? ($loiNhuanGopKhongTru / $doanhThu) * 100 : 0;
 
         return [
             'donHang' => [
                 'doanh_thu' => Number::format($doanhThu),
                 'loi_nhuan' => Number::format($loiNhuanTheoCDL),
+                'loi_nhuan_gop' => Number::format($loiNhuanGopKhongTru),
                 'tong_cuoc_dai_ly' => Number::format($cuocDL),
                 'ti_suat_loi_nhuan' => Number::format($tiSuatLN),
                 'tong_don_hang' => Number::format($total_count_don_hang ?? 0),
