@@ -7,3 +7,4 @@ public/storage
 !.env.example
 .vscode/
 *.zip
+public/build/

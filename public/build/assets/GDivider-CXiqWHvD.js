@@ -1,1 +1,0 @@
-import{o as a,e as o,g as s,n as t}from"./app-CyYNpgLh.js";const n={class:"sm:block"},i={__name:"GDivider",props:{padding:{type:String,default:"py-8"}},setup(r){return(d,e)=>(a(),o("div",n,[s("div",{class:t(r.padding)},e[0]||(e[0]=[s("div",{class:"border-t border-gray-200",role:"separator"},null,-1)]),2)]))}};export{i as _};
