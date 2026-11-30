@@ -169,7 +169,6 @@ class DonHangQuery
                 DB::raw('sum(giam_gia) as sum_giam_gia'),
                 DB::raw('sum(loi_nhuan) as sum_loi_nhuan'),
                 DB::raw('sum(loi_nhuan_gop_tong) as sum_loi_nhuan_gop_tong'),
-                DB::raw('AVG(CASE WHEN COALESCE(loi_nhuan, 0) != 0 THEN COALESCE(ty_suat_loi_nhuan, 0) ELSE NULL END) as avg_ty_suat_loi_nhuan'),
                 DB::raw('sum(tien_thu_thieu) as sum_tien_thu_thieu'),
                 DB::raw('sum(thuong_hoa_hong) as sum_thuong_hoa_hong'),
                 DB::raw('sum(chargeable_weight) as sum_chargeable_weight'),
@@ -186,7 +185,6 @@ class DonHangQuery
         $total_phu_thu = (float) $sum->sum_phu_thu;
         $total_loi_nhuan = (float) $sum->sum_loi_nhuan;
         $total_loi_nhuan_gop_tong = (float) $sum->sum_loi_nhuan_gop_tong;
-        $avg_ty_suat_loi_nhuan = (float) $sum->avg_ty_suat_loi_nhuan;
         $total_cuoc_den_bu = (float) $sum->sum_cuoc_den_bu;
         $total_tien_thu_thieu = (float) $sum->sum_tien_thu_thieu;
         $total_thuong_hoa_hong = (float) $sum->sum_thuong_hoa_hong;
@@ -196,6 +194,7 @@ class DonHangQuery
         $total_tong_cuoc_ban = (float) $sum->sum_tong_cuoc_ban;
         $total_tong_cuoc_vat = (float) $sum->sum_tong_cuoc_vat;
         $total_giam_gia = (float) $sum->sum_giam_gia;
+        $avg_ty_suat_loi_nhuan = $total_tong_cuoc_vat > 0 ? round(($total_loi_nhuan_gop_tong / $total_tong_cuoc_vat) * 100, 2) : 0;
         // $total_cuoc_ban_phu_thu = $total_cuoc_ban - $total_phu_thu_doi_tac + $total_phu_thu_noi_bo + $total_bao_hiem;
 
         return [
