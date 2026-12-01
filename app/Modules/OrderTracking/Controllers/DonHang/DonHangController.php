@@ -336,6 +336,8 @@ class DonHangController extends Controller
             'donViMatHang' => $donVi,
             'typeGoiHang' => $type,
             'nguonKhachHang' => $nguonKhachHang,
+            'khachHangNew' => $khachHang,
+            'loaiKH' => $loaiKH,
             'role' => $role,
             'pageTitle' => $pageTitle,
             'formTitle' => __('Thông tin đơn hàng'),
@@ -343,13 +345,7 @@ class DonHangController extends Controller
             'breadcrumb' => $this->makeBreadcrumb($item),
             'routes' => $this->routes,
             'resourceName' => __($this->resourceName),
-        ])
-            ->when(! $item->id, function ($data) use ($khachHang, $loaiKH) {
-                return $data->merge([
-                    'khachHangNew' => $khachHang,
-                    'loaiKH' => $loaiKH,
-                ]);
-            });
+        ]);
         return Inertia::render($view, $data);
     }
 
@@ -522,6 +518,7 @@ class DonHangController extends Controller
             'dich_vu_id' => $item->dich_vu_id,
             'nguoi_gui_id' => $item->nguoi_gui_id,
             'dai_ly_id' => $item->dai_ly_id,
+            'dai_ly_user_id' => Auth::user()->hasRole('dai-ly') ? Auth::user()->id : null,
             'nguoi_ban_hang_id' => $item->nguoi_ban_hang_id,
             'nguoi_nhan_id' => $item->nguoi_nhan_id,
             'don_nhap' => $item->don_nhap,

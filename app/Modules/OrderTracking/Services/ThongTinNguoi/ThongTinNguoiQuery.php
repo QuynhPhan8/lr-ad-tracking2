@@ -114,6 +114,7 @@ class ThongTinNguoiQuery
                 'dia_chi' => $item->dia_chi,
                 'image' => $item->image,
                 'loai_khach_hang' => $item->loai_khach_hang->getLabel(),
+                'nguon_khach_hang' => $item->nguon_khach_hang?->getLabel(),
                 'canDelete' => $item->can_delete_in24h,
             ];
         });

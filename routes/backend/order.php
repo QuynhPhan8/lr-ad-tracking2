@@ -78,6 +78,7 @@ Route::prefix('thongtinnguoi')
         Route::get('/admin', 'indexAdmin')->name('indexAdmin');
         Route::get('/khach-hang', 'indexKhachHang')->name('indexKhachHang');
         Route::get('/khach-hang/search', 'search')->name('searchKH');
+        Route::get('/khach-hang/searchByDaiLy/{daiLyId}', 'searchByDaiLyId')->name('searchKHByDL');
         Route::get('/khach-hang-dai-ly', 'indexKhachHangDaiLy')->name('indexKhachHangDaiLy');
         Route::get('/find/{id}', 'find')->name('find');
         Route::get('/find-don-hang/{id}', 'findInDonHang')->name('findInDonHang');

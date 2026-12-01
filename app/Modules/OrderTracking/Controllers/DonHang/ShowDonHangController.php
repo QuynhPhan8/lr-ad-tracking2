@@ -29,8 +29,16 @@ class ShowDonHangController extends Controller
             $month = Carbon::createFromFormat('Ym', $date);
         }
 
-        $list = $this->donHangQuery->getQueryShow($month);
-        $listTotal = $this->donHangQuery->getListTotalDonHang($month);
+        $role = Auth::user()->getRolesKey();
+
+        if($role === 'dai-ly'){
+            $list = $this->donHangQuery->getQueryShowByDL($month);
+            $listTotal = $this->donHangQuery->getListTotalDonHangByDaiLy($month);
+        } else {
+            $list = $this->donHangQuery->getQueryShow($month);
+            $listTotal = $this->donHangQuery->getListTotalDonHang($month);
+        }
+
 
         $khachHangTableData = TableData::make()
             ->setRows($list['khachHangTableData']);
@@ -50,7 +58,7 @@ class ShowDonHangController extends Controller
         ];
 
         $publishedMonths = $this->donHangQuery->getPublishedMonths();
-        $role = Auth::user()->getRolesKey();
+
 
         return Inertia::render('Backend/Order/ShowDonHang', [
             'listThongTin' => $list['donHang'],

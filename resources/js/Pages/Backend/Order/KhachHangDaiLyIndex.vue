@@ -9,6 +9,7 @@ import { GTextInput } from '@/Components/GForms/form';
 import GRadioBox from '@/Components/GForms/GRadioBox.vue';
 import GCheckbox from '@/Components/GForms/GCheckbox.vue';
 import GSelect from '@/Components/GForms/GSelect.vue';
+import GSelect2 from '@/Components/GForms/GSelect2.vue';
 
 const props = defineProps([
     'tableData',
@@ -21,6 +22,7 @@ const props = defineProps([
     'routes',
     'khachHang',
     'loaiKH',
+    'nguonKH',
     'diaDiemIds',
     'role'
 ]);
@@ -64,6 +66,7 @@ function openEditForm(item) {
             form.state = cat.state;
             form.dia_diem_id = cat.dia_diem_id;
             form.loai_khach_hang = cat.loai_khach_hang;
+            form.nguon_khach_hang = cat.nguon_khach_hang;
 
             formMode.value = 'edit';
             formDialog.value.showModal();
@@ -149,6 +152,10 @@ function submitForm() {
                     <GCheckbox v-model="form.nguoi_nhan" :label="__('Người nhận')" />
                     <GCheckbox v-model="form.nguoi_gui" :label="__('Người gửi')" />
                 </div>
+                <GField :label="__('Nguồn khách hàng')" for="nguon_khach_hang" :error="form.errors.nguon_khach_hang">
+                    <GSelect2 id="nguon_khach_hang" v-model="form.nguon_khach_hang" :options="nguonKH"
+                        :placeholder="'Chọn'" />
+                </GField>
                 <GField :label="__('Địa chỉ')" for="dia_chi" :error="form.errors.dia_chi" required>
                     <GTextInput id="dia_chi" v-model="form.dia_chi" />
                 </GField>

@@ -363,7 +363,7 @@ class DonHangQuery
     {
         $query = DonHang::query()
             ->join('thong_tin_nguois as nguoi_ban', 'don_hangs.nguoi_ban_hang_id', '=', 'nguoi_ban.id')
-            ->join('thong_tin_nguois as nguoi_gui', 'don_hangs.nguoi_gui_id', '=', 'nguoi_gui.id')
+            ->leftJoin('thong_tin_nguois as nguoi_gui', 'don_hangs.nguoi_gui_id', '=', 'nguoi_gui.id')
             ->join('thong_tin_nguois as nguoi_nhan', 'don_hangs.nguoi_nhan_id', '=', 'nguoi_nhan.id')
             ->join('dia_diems as dd', 'don_hangs.dia_diem_den_id', '=', 'dd.id')
             ->join('dich_vus as dv', 'don_hangs.dich_vu_id', '=', 'dv.id')
@@ -523,15 +523,164 @@ class DonHangQuery
 
     }
 
+    public function getQueryShowByDL(Carbon $month)
+    {
+        $dai_ly_id = Auth::user()->id;
+
+        $query = DonHang::query()
+            ->join('thong_tin_nguois as nguoi_ban', 'don_hangs.nguoi_ban_hang_id', '=', 'nguoi_ban.id')
+            ->leftJoin('thong_tin_nguois as nguoi_gui', 'don_hangs.nguoi_gui_id', '=', 'nguoi_gui.id')
+            ->join('thong_tin_nguois as nguoi_nhan', 'don_hangs.nguoi_nhan_id', '=', 'nguoi_nhan.id')
+            ->join('dia_diems as dd', 'don_hangs.dia_diem_den_id', '=', 'dd.id')
+            ->join('dich_vus as dv', 'don_hangs.dich_vu_id', '=', 'dv.id')
+            ->whereMonth('don_hangs.ngay_tao', $month->month)
+            ->whereYear('don_hangs.ngay_tao', $month->year)
+            ->where('don_hangs.created_by', $dai_ly_id);
+
+        $totalDonHangHomNay = $query->clone()
+            ->whereDate('don_hangs.ngay_tao', now())
+            ->distinct('don_hangs.id')
+            ->count('don_hangs.id');
+
+        $total = $query->clone()
+            ->select([
+                DB::raw('sum(chargeable_weight) as sum_chargeable_weight'),
+                DB::raw('SUM((COALESCE(cuoc_ban, 0) + COALESCE(cuoc_ban_le, 0) + COALESCE(phu_thu, 0) - COALESCE(giam_gia, 0)) * (100 + COALESCE(vat, 0)) / 100) as sum_tong_cuoc_ban'),
+                DB::raw('sum(loi_nhuan) as sum_loi_nhuan'),
+                DB::raw('sum(loi_nhuan_gop_tong) as sum_loi_nhuan_gop_tong'),
+                DB::raw('sum(cuoc_dai_ly) as sum_cuoc_dai_ly'),
+                DB::raw('SUM(CASE WHEN don_hangs.da_thanh_toan_dai_ly = 0 THEN cuoc_dai_ly ELSE 0 END) AS sum_cuoc_dai_ly_unpaid'),
+                DB::raw('SUM(CASE WHEN don_hangs.da_thanh_toan = 0
+                        THEN (COALESCE(cuoc_ban, 0) + COALESCE(cuoc_ban_le, 0) + COALESCE(phu_thu, 0) - COALESCE(giam_gia, 0)) ELSE 0 END) AS sum_khach_chua_thanh_toan
+                '),
+                DB::raw('COUNT(CASE WHEN don_hangs.da_nhan_hang = 0 THEN 1 ELSE NULL END) AS so_don_chua_nhan'),
+            ])
+            ->reorder()
+            ->first();
+
+        $topDiaDiemDen = $query->clone()
+            ->select(
+                'don_hangs.dia_diem_den_id as dia_diem_den_id',
+                'dd.ten as ten',
+                DB::raw('SUM(COALESCE(don_hangs.cuoc_ban, 0) + COALESCE(don_hangs.cuoc_ban_le, 0) + COALESCE(don_hangs.phu_thu, 0) - COALESCE(don_hangs.giam_gia, 0)) AS tong_gia_tri')
+            )
+            ->groupBy('don_hangs.dia_diem_den_id', 'dd.ten')
+            ->orderByDesc('tong_gia_tri')
+            ->limit(10)
+            ->get();
+
+        $topDiaDiemDenKG = $query->clone()
+            ->select(
+                'don_hangs.dia_diem_den_id as dia_diem_den_id',
+                'dd.ten as ten',
+                DB::raw('sum(chargeable_weight) as tong_gia_tri')
+            )
+            ->groupBy('don_hangs.dia_diem_den_id', 'dd.ten')
+            ->orderByDesc('tong_gia_tri')
+            ->limit(10)
+            ->get();
+
+        $countNewKH = ThongTinNguoi::query()
+            ->whereMonth('thong_tin_nguois.created_at', $month ->month)
+            ->whereYear('thong_tin_nguois.created_at', $month ->year)
+            ->where('loai_khach_hang', '=', 'moi')
+            ->where('created_by', '=', $dai_ly_id)
+            ->count();
+
+        $totalLoiNhuan = $query->clone()
+            ->selectRaw('
+                SUM(
+                    CASE
+                        WHEN COALESCE(cuoc_dai_ly, 0) > 0
+                        THEN (
+                            COALESCE(cuoc_ban, 0)
+                            + COALESCE(cuoc_ban_le, 0)
+                            + COALESCE(phu_thu, 0)
+                            - COALESCE(giam_gia, 0)
+                            - COALESCE(cuoc_dai_ly, 0)
+                        )
+                        ELSE 0
+                    END
+                ) as sum_loi_nhuan
+            ')
+            ->reorder()
+            ->value('sum_loi_nhuan');
+
+        $tongChiPhi = $queryChiPhi->sum_tong_chi_phi ?? 0;
+        $loiNhuanGoc = $total->sum_loi_nhuan ?? 0;
+        $doanhThu = $total->sum_tong_cuoc_ban ?? 0;
+        $cuocDL = $total->sum_cuoc_dai_ly ?? 0;
+        $loiNhuanTheoCDL = $totalLoiNhuan - $tongChiPhi;
+        $loiNhuanGopKhongTru = $total->sum_loi_nhuan_gop_tong ?? 0;
+        $tiSuatLN = $doanhThu > 0 ? ($loiNhuanGopKhongTru / $doanhThu) * 100 : 0;
+
+        return [
+            'donHang' => [
+                'doanh_thu' => Number::format($doanhThu),
+                'loi_nhuan' => Number::format($loiNhuanTheoCDL),
+                'loi_nhuan_gop' => Number::format($loiNhuanGopKhongTru),
+                'tong_cuoc_dai_ly' => Number::format($cuocDL),
+                'ti_suat_loi_nhuan' => Number::format($tiSuatLN),
+                'tong_don_hang' => Number::format($total_count_don_hang ?? 0),
+                'tong_khach_hang' => Number::format($total_count_khach_hang ?? 0),
+                'tong_can_nang' => Number::format($total->sum_chargeable_weight ?? 0),
+                'tong_chua_thanh_dai_ly' => Number::format($total->sum_cuoc_dai_ly_unpaid ?? 0),
+                'tong_khach_chua_thanh_toan' => Number::format($total->sum_khach_chua_thanh_toan ?? 0),
+                'tong_chi_phi' => Number::format($tongChiPhi),
+                'tong_don_chua_giao' => $total->so_don_chua_nhan ?? 0,
+            ],
+            'khachHangTableData' => [],
+            'nhanVienTableData' => [],
+            'topDiaDiem' => $topDiaDiemDen->toArray(),
+            'topDiaDiemDenKG' => $topDiaDiemDenKG->toArray(),
+            'countNewKH' => $countNewKH ?? 0,
+            'totalDonHangHomNay' => $totalDonHangHomNay ?? 0,
+        ];
+
+    }
+
     public function getListTotalDonHang(Carbon $month)
     {
         $query = DonHang::query()
             ->selectRaw('
-                    YEAR(ngay_tao) as year,
-                    MONTH(ngay_tao) as month,
-                    SUM(COALESCE(don_hangs.cuoc_ban, 0) + COALESCE(don_hangs.cuoc_ban_le, 0) + COALESCE(don_hangs.phu_thu, 0) - COALESCE(don_hangs.giam_gia, 0)) as tong_cuoc_ban
-                ')
+                YEAR(ngay_tao) as year,
+                MONTH(ngay_tao) as month,
+                SUM(
+                    (
+                        COALESCE(don_hangs.cuoc_ban, 0)
+                        + COALESCE(don_hangs.cuoc_ban_le, 0)
+                        + COALESCE(don_hangs.phu_thu, 0)
+                        - COALESCE(don_hangs.giam_gia, 0)
+                    ) * (100 + COALESCE(don_hangs.vat, 0)) / 100
+                ) as tong_cuoc_ban
+            ')
             ->whereYear('don_hangs.ngay_tao', $month->year)
+            ->groupByRaw('YEAR(ngay_tao), MONTH(ngay_tao)')
+            ->orderByRaw('YEAR(ngay_tao), MONTH(ngay_tao)')
+            ->get();
+
+        return $query->toArray();
+    }
+
+    public function getListTotalDonHangByDaiLy(Carbon $month)
+    {
+        $dai_ly_id = Auth::user()->id;
+
+        $query = DonHang::query()
+            ->selectRaw('
+                YEAR(ngay_tao) as year,
+                MONTH(ngay_tao) as month,
+                SUM(
+                    (
+                        COALESCE(don_hangs.cuoc_ban, 0)
+                        + COALESCE(don_hangs.cuoc_ban_le, 0)
+                        + COALESCE(don_hangs.phu_thu, 0)
+                        - COALESCE(don_hangs.giam_gia, 0)
+                    ) * (100 + COALESCE(don_hangs.vat, 0)) / 100
+                ) as tong_cuoc_ban
+            ')
+            ->whereYear('don_hangs.ngay_tao', $month->year)
+            ->where('don_hangs.created_by', $dai_ly_id)
             ->groupByRaw('YEAR(ngay_tao), MONTH(ngay_tao)')
             ->orderByRaw('YEAR(ngay_tao), MONTH(ngay_tao)')
             ->get();

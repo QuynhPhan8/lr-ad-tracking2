@@ -6,20 +6,18 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import GForm from '@/Components/GForms/GForm.vue';
 import GField from '@/Components/GForms/GField.vue';
 import GTextInput from '@/Components/GForms/GTextInput.vue';
-import DeleteAction from '@/Components/Actions/DeleteAction.vue';
 import GSelect from '@/Components/GForms/GSelect.vue';
 import GSelect2 from '@/Components/GForms/GSelect2.vue';
 import GCard from '@/Components/GCard.vue';
-import GSwitch from '@/Components/GForms/GSwitch.vue';
 import GNumberInput from '@/Components/GForms/GNumberInput.vue';
 import GDatepicker from '@/Components/GForms/GDatepicker.vue';
 import GoiHangEdit from '../GoiHang/GoiHangEdit.vue';
 import MatHangEdit from '../MatHang/MatHangEdit.vue';
-import LichSuDonHangEdit from '../LichSuDonHang/LichSuDonHangEdit.vue';
 import { watch } from 'vue';
 import axios from 'axios';
 import GTextarea from '@/Components/GForms/GTextarea.vue';
-import LichSuDonHangCreate from '../LichSuDonHang/LichSuDonHangCreate.vue';
+import GDialog from '@/Components/GDialog.vue';
+import GRadioBox from '@/Components/GForms/GRadioBox.vue';
 
 const props = defineProps([
     'donHang',
@@ -39,6 +37,9 @@ const props = defineProps([
     'donViMatHang',
     'typeGoiHang',
     'role',
+    'loaiKH',
+    'khachHangNew',
+    'nguonKhachHang',
 ]);
 const tableList = ref(null);
 const tableListMH = ref(null);
@@ -59,7 +60,6 @@ function selectItemNgN(item) {
     form.nguoiNhan.so_dien_thoai = item.so_dien_thoai;
     form.nguoiNhan.post_code = item.post_code;
     form.nguoiNhan.state = item.state;
-    form.nguoiNhan.quoc_gia = item.quoc_gia;
 }
 
 function selectItemDV() {
@@ -84,32 +84,6 @@ const cuocBan = computed(() => {
     }
     return form.cuoc_ban;
 })
-const loinhuan = computed(() => {
-    const cuocBanLe = parseFloat(form.cuoc_ban_le || 0);
-    const cuocDL = parseFloat(form.cuoc_dai_ly || 0);
-    const phuThu = parseFloat(form.phu_thu || 0);
-    const cuocGrab = parseFloat(form.cuoc_lalamove || 0);
-    const cuocDenBu = parseFloat(form.cuoc_den_bu || 0);
-    const tienHoaHong = parseFloat(form.thuong_hoa_hong || 0);
-    const giamGia = parseFloat(form.giam_gia || 0);
-    const cuocBanValue = parseFloat(cuocBan.value || 0);
-
-    // Điều kiện để tính toán: có ít nhất một giá trị và cuoc_dai_ly > 0
-    const shouldCalculate =
-        (cuocBanValue || cuocDL || phuThu || cuocGrab || cuocBanLe || cuocDenBu || giamGia || tienHoaHong) &&
-        cuocDL > 0;
-
-    if (shouldCalculate) {
-        const loiNhuan = parseFloat(
-            cuocBanValue + cuocBanLe - cuocDL + phuThu - cuocGrab - tienHoaHong - giamGia - cuocDenBu
-        );
-        form.loi_nhuan = loiNhuan;
-        return loiNhuan;
-    } else {
-        form.loi_nhuan = 0;
-        return 0;
-    }
-});
 
 const tongcuocbanVAT = computed(() => {
     if (cuocBan.value || form.cuoc_dai_ly || form.phu_thu) {
@@ -241,6 +215,46 @@ watch(
     },
     { immediate: true }
 )
+const typeCreateInKhachHang = ref(null);
+const formNewKH = useForm({
+    ...props.khachHangNew,
+});
+const formDialog = ref(null);
+function openCreateFormModalNgN() {
+    typeCreateInKhachHang.value = 'Nhan';
+    formNewKH.type = 'khachHang';
+    formNewKH.nguoi_nhan = true;
+    formDialog.value.showModal();
+}
+
+function submitForm() {
+    axios.post(route('backend.donhang.store-khach-hang'), {
+        ...formNewKH
+    })
+        .then((response) => {
+            let cat = response.data;
+            if (typeCreateInKhachHang.value == 'Nhan' || cat.nguoi_nhan == true) {
+                form.nguoi_nhan_id = cat.id;
+                form.nguoiNhan.ten = cat.ten;
+                form.nguoiNhan.quoc_gia = cat.quoc_gia;
+                form.nguoiNhan.dia_chi = cat.dia_chi;
+                form.nguoiNhan.phone = cat.phone;
+                form.nguoiNhan.so_dien_thoai = cat.so_dien_thoai;
+            }
+            formNewKH.reset();
+            formDialog.value.close();
+        })
+        .catch((error) => {
+            if (error.response && error.response.status === 422) {
+                const errors = error.response.data.errors;
+                formNewKH.errors = Object.fromEntries(
+                    Object.entries(errors).map(([key, value]) => [key, value[0]])
+                );
+            } else {
+                console.error('An unexpected error occurred:', error);
+            }
+        });
+}
 
 </script>
 
@@ -262,7 +276,7 @@ watch(
                         </div>
                     </GCard>
                     <GCard>
-                        <template #title>Thông tin người gửi</template>
+                        <template #title>Thông tin người gửi (Đại Lý)</template>
                         <div class="space-y-2">
                             <GField :label="__('Tên đại lý')">
                                 <span>{{ daiLy.ten_dai_ly }}</span>
@@ -284,9 +298,12 @@ watch(
                             <GField :label="__('Tên người nhận')" for="nguoi_nhan_id"
                                 :error="form.errors.nguoi_nhan_id" required>
                                 <GSelect2 id="nguoi_nhan_id" v-model="form.nguoi_nhan_id" autocomplete
-                                    :search-url="route('backend.thongtinnguoi.searchKH')" @select='selectItemNgN'/>
+                                    :search-url="route('backend.thongtinnguoi.searchKHByDL', form.dai_ly_user_id)" @select='selectItemNgN' creatable @create="openCreateFormModalNgN"/>
                             </GField>
 
+                            <GField :label="__('Tên người nhận')">
+                                <span>{{ form.nguoiNhan.ten  }}</span>
+                            </GField>
                             <GField :label="__('Số điện thoại')" for="phone">
                                 <span v-if="role === 'admin'">{{ form.nguoiNhan.so_dien_thoai }}</span>
                                 <span v-else>{{ form.nguoiNhan.phone }}</span>
@@ -332,14 +349,19 @@ watch(
                         <GField :label="__('Ghi chú')" for="ghi_chu" :error="form.errors.ghi_chu">
                             <GTextInput id="ghi_chu" v-model="form.ghi_chu" />
                         </GField>
+                        <GField :label="__('Nguồn khách hàng')" for="nguon_khach_hang"
+                            :error="form.errors.nguon_khach_hang">
+                            <GSelect2 id="nguon_khach_hang" v-model="form.nguon_khach_hang" :options="nguonKhachHang"
+                                :placeholder="'Chọn'" />
+                        </GField>
                         <GField :label="__('Tình trạng hiện tại')" for="tinh_trang_hien_tai"
                             :error="form.errors.tinh_trang_hien_tai">
                             <GTextInput id="tinh_trang_hien_tai" v-model="form.tinh_trang_hien_tai" readonly />
                         </GField>
 
                         <GoiHangEdit :don-hang="donHang" :goi-hang="form.goiHangs" :type="typeGoiHang"
-                            :gross-weight="form.gross_weight" :gia-tri-tinh="form.dichVu.gia_tri_tinh" :role="role"
-                            ref="tableListGH">
+                            :gross-weight="form.gross_weight" :gia-tri-tinh="form.dichVu.gia_tri_tinh" ref="tableListGH"
+                            @update:cw="form.chargeable_weight = $event">
                         </GoiHangEdit>
 
                         <MatHangEdit :don-hang="donHang" :mat-hang="form.matHangs" :mat-hang-ids="matHangIds"
@@ -351,16 +373,14 @@ watch(
                                 :error="form.errors.so_van_don_noi_bo">
                                 <GTextInput id="so_van_don_noi_bo" v-model="form.so_van_don_noi_bo" readonly />
                             </GField>
-                        </div>
-
-                        <GField :label="__('Mã giao hàng nội địa')" for="ma_noi_dia" :error="form.errors.ma_noi_dia">
+                            <GField :label="__('Mã giao hàng nội địa')" for="ma_noi_dia" :error="form.errors.ma_noi_dia">
                             <GTextarea id="ma_noi_dia" v-model="form.ma_noi_dia" readonly />
                         </GField>
-
+                        </div>
                         <div class="grid md:grid-cols-2 gap-3">
                             <GField :label="__('Thời gian giao hàng dự kiến')" for="thoi_gian_giao_du_kien"
                                 :error="form.errors.thoi_gian_giao_du_kien">
-                                <GTextInput v-model="form.thoi_gian_giao_du_kien"></GTextInput>
+                                <GTextInput v-model="form.thoi_gian_giao_du_kien" readonly></GTextInput>
                             </GField>
                         </div>
 
@@ -378,35 +398,68 @@ watch(
                                 <GTextInput id="chi_nhanh" v-model="form.dichVu.chi_nhanh" readonly />
                             </GField>
                         </div>
-                        <div class="grid md:grid-cols-2 gap-3">
-                            <div>
-                                <GField :label="__('Chargeable Weight (KG)')" for="chargeable_weight"
+                        <!-- 1. THÔNG TIN TÍNH CƯỚC -->
+                        <div style="margin-top: 10px;">
+                            <strong>Thông tin tính cước</strong>
+
+                            <div class="grid md:grid-cols-6 gap-3 mt-2">
+                                <GField :label="__('Chargeable Weight (KG)')"
+                                    for="chargeable_weight"
                                     :error="form.errors.chargeable_weight">
-                                    <GNumberInput id="chargeable_weight" v-model="form.chargeable_weight" />
+                                    <GNumberInput
+                                        id="chargeable_weight"
+                                        v-model="form.chargeable_weight"
+                                        readonly
+                                    />
+                                </GField>
+
+                                <GField :label="__('Đơn giá (VNĐ/KG)')"
+                                    for="don_gia"
+                                    :error="form.errors.don_gia">
+                                    <GNumberInput id="don_gia" v-model="form.don_gia" readonly />
+                                </GField>
+
+                                <GField :label="__('Cước bán theo đơn giá')">
+                                    <span>{{ cuocBan.toLocaleString('vi-VN') }}</span>
+                                </GField>
+
+                                <GField :label="__('Cước bán lẻ')"
+                                    for="cuoc_ban_le"
+                                    :error="form.errors.cuoc_ban_le">
+                                    <GNumberInput id="cuoc_ban_le" v-model="form.cuoc_ban_le" readonly/>
                                 </GField>
                             </div>
-                            <GField :label="__('Đơn giá')" for="don_gia" :error="form.errors.don_gia">
-                                <GNumberInput v-model="form.don_gia" />
-                            </GField>
                         </div>
 
-                        <div class="mt-4 grid grid-cols-4">
-                            <strong>*Đơn vị tính VNĐ</strong>
-                        </div>
+                        <!-- 2. CƯỚC BÁN KHÁCH HÀNG -->
+                        <div style="margin-top: 10px;">
+                            <strong>Chi phí khách hàng</strong>
+                            <span class="text-sm text-gray-500 ml-2">(*Đơn vị tính VNĐ)</span>
 
-                        <div class="grid md:grid-cols-5 gap-3">
-                            <GField :label="__('Cước bán lẻ')" for="cuoc_ban_le" :error="form.errors.cuoc_ban_le">
-                                <GNumberInput id="cuoc_ban_le" v-model="form.cuoc_ban_le" readonly />
-                            </GField>
-                            <GField :label="__('Phụ thu')" for="phu_thu" :error="form.errors.phu_thu">
-                                <GNumberInput id="phu_thu" v-model="form.phu_thu" />
-                            </GField>
-                            <GField :label="__('VAT (%)')" for="vat" :error="form.errors.vat">
-                                <GNumberInput id="vat" v-model="form.vat" readonly/>
-                            </GField>
-                            <GField :label="__('Tổng cước bán')">
-                                <span>{{ tongcuocbanVAT.toLocaleString('vi-VN') }}</span>
-                            </GField>
+                            <div class="grid md:grid-cols-6 gap-3 mt-2">
+
+                                <GField :label="__('Phụ thu')"
+                                    for="phu_thu"
+                                    :error="form.errors.phu_thu">
+                                    <GNumberInput id="phu_thu" v-model="form.phu_thu" />
+                                </GField>
+
+                                <GField :label="__('Giảm giá')"
+                                    for="giam_gia"
+                                    :error="form.errors.giam_gia">
+                                    <GNumberInput id="giam_gia" v-model="form.giam_gia" />
+                                </GField>
+
+                                <GField :label="__('VAT (%)')"
+                                    for="vat"
+                                    :error="form.errors.vat">
+                                    <GNumberInput id="vat" v-model="form.vat" />
+                                </GField>
+
+                                <GField :label="__('TỔNG CƯỚC BÁN')">
+                                    <strong>{{ tongcuocbanVAT.toLocaleString('vi-VN') }}</strong>
+                                </GField>
+                            </div>
                         </div>
 
                         <button type="submit" class="button btn-donhang is-primary " @click.prevent="submit">
@@ -417,6 +470,55 @@ watch(
         </GForm>
 
     </AppLayout>
+
+    <GDialog ref="formDialog">
+        <template #title>Tạo mới Khách Hàng</template>
+        <template #content>
+            <GForm id="formEdit" @submit="submitForm" class="overflow-y-auto" style="height: 60vh;">
+                <input type="hidden" v-model="formNewKH.type">
+                <GField :label="__('Tên')" for="ten" :error="formNewKH.errors.ten" required>
+                    <GTextInput id="ten" v-model="formNewKH.ten" />
+                </GField>
+                <GField :label="__('Số điện thoại')" for="so_dien_thoai" :error="formNewKH.errors.so_dien_thoai">
+                    <GTextInput id="so_dien_thoai" v-model="formNewKH.so_dien_thoai" />
+                </GField>
+                <GField :label="__('Loại khách hàng')" for="loai_khach_hang" :error="formNewKH.errors.loai_khach_hang"
+                    required>
+                    <GRadioBox id="loai_khach_hang" :options="loaiKH" option-list-class="grid lg:grid-cols-3 gap-2"
+                        v-model="formNewKH.loai_khach_hang" />
+                </GField>
+                <div class="grid md:grid-cols-2 gap-3">
+                    <GCheckbox v-if="typeCreateInKhachHang == 'Gui'" v-model="formNewKH.nguoi_nhan"
+                        :label="__('Cũng là người nhận')" />
+                    <GCheckbox v-if="typeCreateInKhachHang == 'Nhan'" v-model="formNewKH.nguoi_gui"
+                        :label="__('Cũng là người gửi')" />
+                </div>
+                <GField :label="__('Nguồn khách hàng')" for="nguon_khach_hang" :error="formNewKH.errors.nguon_khach_hang">
+                    <GSelect2 id="nguon_khach_hang" v-model="formNewKH.nguon_khach_hang" :options="nguonKhachHang"
+                        :placeholder="'Chọn'" />
+                </GField>
+                <GField :label="__('Địa chỉ')" for="dia_chi" :error="formNewKH.errors.dia_chi" required>
+                    <GTextInput id="dia_chi" v-model="formNewKH.dia_chi" />
+                </GField>
+                <div class="grid md:grid-cols-2 gap-3">
+                    <GField :label="__('State')" for="state" :error="formNewKH.errors.state">
+                        <GTextInput id="state" v-model="formNewKH.state" />
+                    </GField>
+                    <GField :label="__('Post code')" for="post_code" :error="formNewKH.errors.post_code">
+                        <GTextInput id="post_code" v-model="formNewKH.post_code" />
+                    </GField>
+                </div>
+                <GField :label="__('Quốc gia')" for="dia_diem_id" :error="formNewKH.errors.dia_diem_id" required>
+                    <GSelect id="dia_diem_id" v-model="formNewKH.dia_diem_id" :options="diaDiemIds" />
+                </GField>
+            </GForm>
+        </template>
+        <template #footer>
+            <button type="submit" form="form-create-option" class="button is-primary" @click="submitForm">Tạo
+                mới</button>
+            <button type="button" class="button" @click="cancelForm">Hủy</button>
+        </template>
+    </GDialog>
 </template>
 
 <style scoped>

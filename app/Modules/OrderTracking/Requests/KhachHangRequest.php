@@ -28,7 +28,6 @@ class KhachHangRequest extends FormRequest
             'loai_khach_hang' => ['required', 'string'],
             'nguoi_gui' => ['nullable', 'boolean'],
             'nguoi_nhan' => ['nullable', 'boolean'],
-            'dia_chi' => ['required', 'string'],
             'post_code' => ['nullable', 'string'],
             'state' => ['nullable', 'string'],
             'nguon_khach_hang' => ['nullable', 'string'],

@@ -42,7 +42,7 @@ function getMonth() {
 
 <template>
     <AppLayout :title="'Thống kê trong tháng'" :breadcrumb="breadcrumb" content-class="mx-auto">
-        <div v-if="role != 'dai-ly'">
+        <div>
             <div class="flex flex-row items-end gap-4 mb-4">
                 <div class="w-1/4">
                     <label class="block text-sm font-medium mb-1">LỰA CHỌN THÁNG CẦN XEM</label>
@@ -130,7 +130,7 @@ function getMonth() {
             </div>
 
             <div class="grid grid-cols-2 gap-4 mt-4 mb-4">
-                <GCard>
+                <GCard v-if="role != 'dai-ly'">
                     <template #title>{{ 'Top 10 khách hàng (người gửi)' }}</template>
                     <GTable class="table-data" v-bind="{ ...KHtableOptions, ...khachHangTableData }" />
                 </GCard>
