@@ -2,6 +2,7 @@
 
 namespace App\Modules\OrderTracking\Controllers\DonHang;
 
+use App\Modules\DaiLy\Models\DaiLy;
 use App\Modules\OrderTracking\Models\DiaDiem;
 use App\Modules\OrderTracking\Models\DonHang;
 use App\Modules\OrderTracking\Models\ThongTinNguoi;
@@ -49,6 +50,14 @@ class PrintInDonHangController
         $dichVu = $request->input('dichVu');
         $goiHang = $request->input('goiHangs');
         $matHang = $request->input('matHangs');
+        $daiLy = DaiLy::where('id', $request->input('dai_ly_id'))
+                        ->first([
+                            'id',
+                            'ten_dai_ly as ten',
+                            'phone as so_dien_thoai',
+                            'dia_chi',
+                        ])
+                        ?->toArray();
 
         $total = 0;
         foreach ($matHang as $mh) {
@@ -72,7 +81,7 @@ class PrintInDonHangController
             'ma_noi_bo' => $request->input('so_van_don_noi_bo'),
             'dichVu' => $dichVu,
             'nguoiNhan' => $nguoiNhan,
-            'nguoiGui' => $nguoiGui,
+            'nguoiGui' => $nguoiGui ? $nguoiGui : $daiLy,
             'nguoiBan' => $nguoiBan['ten'],
             'soLuong' => count($goiHang),
             'chargeableWeight' => $request->input('chargeable_weight'),

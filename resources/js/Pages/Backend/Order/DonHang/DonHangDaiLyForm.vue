@@ -325,16 +325,12 @@ function submitForm() {
                 </div>
                 <div class="md:col-span-3">
                     <GCard>
-                        <!-- <div class="grid-col-3">
-                            <button class="button is-primary btn-print float-end " @click.prevent="printLabel">
-                                {{ __('In Label') }}</button>
+                        <div class="grid-col-3">
                             <button class="button is-primary btn-print float-end mr-1" @click.prevent="printBill">
                                 {{ __('In Bill') }}</button>
-                            <button class="button is-primary btn-print float-end mr-1" @click.prevent="printDebit">
-                                {{ __('In Debit') }}</button>
                             <button class="button is-primary btn-print float-end mr-1" @click.prevent="printInvoice">
                                 {{ __('In Invoice') }}</button>
-                        </div><br> -->
+                        </div><br>
                         <template #title>{{ formTitle }}</template>
                         <div class="grid md:grid-cols-2 gap-3">
                             <GField :label="__('Ngày tạo đơn')" for="ngay_tao" :error="form.errors.ngay_tao">
@@ -441,19 +437,19 @@ function submitForm() {
                                 <GField :label="__('Phụ thu')"
                                     for="phu_thu"
                                     :error="form.errors.phu_thu">
-                                    <GNumberInput id="phu_thu" v-model="form.phu_thu" />
+                                    <GNumberInput id="phu_thu" v-model="form.phu_thu" readonly />
                                 </GField>
 
                                 <GField :label="__('Giảm giá')"
                                     for="giam_gia"
                                     :error="form.errors.giam_gia">
-                                    <GNumberInput id="giam_gia" v-model="form.giam_gia" />
+                                    <GNumberInput id="giam_gia" v-model="form.giam_gia" readonly/>
                                 </GField>
 
                                 <GField :label="__('VAT (%)')"
                                     for="vat"
                                     :error="form.errors.vat">
-                                    <GNumberInput id="vat" v-model="form.vat" />
+                                    <GNumberInput id="vat" v-model="form.vat" readonly/>
                                 </GField>
 
                                 <GField :label="__('TỔNG CƯỚC BÁN')">

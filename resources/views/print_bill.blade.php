@@ -119,20 +119,27 @@
                             </div>
                             <div class="row">
                                 <div class="col-6">
-                                    <div class="p-2">
-                                        <span for="">Country</span><br>
-                                        <span>{{ $nguoiGui['quoc_gia'] }}</span>
-                                    </div>
+                                    @if (!empty($nguoiGui['quoc_gia']))
+                                        <div class="p-2">
+                                            <span>Country</span><br>
+                                            <span>{{ $nguoiGui['quoc_gia'] }}</span>
+                                        </div>
+                                    @endif
                                 </div >
-                                <div class="col-6">
-                                    <div class="p-2">
-                                        <span for="">Country/State</span><br>
-                                        <span>{{ $nguoiGui['state']}}</span>
-                                    </div>
-                                    <div class="p-2">
-                                        <span for="">Zip/PostCode</span><br>
-                                        <span>{{ $nguoiGui['post_code'] }}</span>
-                                    </div>
+                               <div class="col-6">
+                                    @if (!empty($nguoiGui['state']))
+                                        <div class="p-2">
+                                            <span>Country/State</span><br>
+                                            <span>{{ $nguoiGui['state'] }}</span>
+                                        </div>
+                                    @endif
+
+                                    @if (!empty($nguoiGui['post_code']))
+                                        <div class="p-2">
+                                            <span>Zip/PostCode</span><br>
+                                            <span>{{ $nguoiGui['post_code'] }}</span>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>

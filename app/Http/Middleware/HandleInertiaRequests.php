@@ -38,7 +38,7 @@ class HandleInertiaRequests extends Middleware
     {
         $menuItems = [];
 
-        if (!app()->environment('testing')) {
+        if (! app()->environment('testing')) {
             $menuName = $request->is(['admin', 'admin/*']) ? 'admin' : 'backend';
             $menuItems = AppMenuCollection::get($menuName)?->items();
         }
@@ -59,7 +59,7 @@ class HandleInertiaRequests extends Middleware
                         return;
                     }
 
-                    $userData = [
+                    return [
                         'id' => $user->id,
                         'name' => $user->name,
                         'username' => $user->username,
@@ -72,9 +72,8 @@ class HandleInertiaRequests extends Middleware
                         'type' => $user->type,
                         'canAccessAdmin' => $user->canAccessAdmin(),
                         'isMasterAdmin' => $user->isMasterAdmin(),
+                        'roles' => $user->roles->pluck('role')->toArray(),
                     ];
-
-                    return $userData;
                 },
             ],
             'jetstream' => [

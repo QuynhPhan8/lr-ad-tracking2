@@ -92,9 +92,14 @@ class CreateColumnsInDonHang
                 Column::make('ten_nguoi_nhan', __('Tên người nhận')),
                 Column::make('diem_den', __('Điểm đến')),
                 Column::make('ten_mat_hang', __('Mặt hàng')),
+                Column::make('loai_dich_vu', __('Loại dịch vụ')),
+                Column::make('dich_vu', __('Tên dịch vụ')),
+                Column::make('gross_weight', __('G.W')),
+                Column::make('chargeable_weight', __('V.W')),
                 Column::make('ghi_chu', __('Ghi chú')),
                 Column::make('phu_thu', __('Phụ thu')),
                 Column::make('tong_cuoc_ban', __('Tổng cước bán')),
+                Column::make('khach_da_thanh_toan', __('KHTT'))->type('boolean')->width('80px'),
             ];
         }
     }

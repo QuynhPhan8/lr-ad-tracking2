@@ -537,6 +537,8 @@ class DonHangQuery
             ->whereYear('don_hangs.ngay_tao', $month->year)
             ->where('don_hangs.created_by', $dai_ly_id);
 
+        $total_count_don_hang = $query->count();
+        
         $totalDonHangHomNay = $query->clone()
             ->whereDate('don_hangs.ngay_tao', now())
             ->distinct('don_hangs.id')
