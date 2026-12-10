@@ -204,6 +204,8 @@ Route::prefix('donhang')
 
         Route::get('/tinhHoaHong', 'tinhHoaHong')->withTrashed()->name('tinhHoaHong');
 
+        Route::post('/print-spm', [PrintInDonHangController::class, 'printSPM'])->name('print_spm');
+        Route::post('/print-cong-van', [PrintInDonHangController::class, 'printCongVan'])->name('print_cong_van');
         Route::post('/print-label', [PrintInDonHangController::class, 'printLabel'])->name('print_label');
         Route::post('/print-bill', [PrintInDonHangController::class, 'printBill'])->name('print_bill');
         Route::post('/print-debit', [PrintInDonHangController::class, 'printDebit'])->name('print_debit');

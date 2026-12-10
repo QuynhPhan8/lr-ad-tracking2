@@ -12,6 +12,54 @@ use Illuminate\Support\Number;
 
 class PrintInDonHangController
 {
+    public function printSPM(Request $request)
+    {
+        $nguoiNhan = $request->input('nguoiNhan') ?? [];
+        $dichVu = $request->input('dichVu') ?? [];
+        $soLuong = $request->input('goiHangs');
+
+        if ($request->input('locked_at')) {
+            $ngayTao = $request->input('ngay_tao');
+        } else {
+            $ngayTao = $request->input('ngay_tao')
+                ? Carbon::parse($request->input('ngay_tao'))->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i')
+                : '';
+        }
+
+        if (! $soLuong) {
+            return redirect()->route('backend.donhang.edit', $request->input('id'))
+                ->flashError('Số kiện hàng không có dữ liệu.Cần nhập thêm thông tin gói hàng.');
+        }
+
+        $data = [
+            'ngay_tao' => $ngayTao,
+            'ma_noi_bo' => $request->input('so_van_don_noi_bo'),
+            'ma_chuyen_tiep' => $request->input('so_van_don_chuyen_tiep'),
+            'dich_vu' => $dichVu['ten_dich_vu'] ?? '',
+            'nguoiNhan' => $nguoiNhan,
+            'soLuong' => count($soLuong),
+        ];
+
+        return view('print_spm', $data);
+    }
+
+    public function printCongVan(Request $request)
+    {
+        $matHangs = $request->input('matHangs');
+        $tenMatHangs = collect(is_array($matHangs) ? $matHangs : [])
+            ->map(fn ($item) => is_array($item) ? ($item['ten_mat_hang'] ?? $item['ten'] ?? null) : null)
+            ->filter(fn ($name) => filled($name))
+            ->implode(', ');
+
+        $data = [
+            'ma_noi_bo' => $request->input('so_van_don_noi_bo'),
+            'ma_chuyen_tiep' => $request->input('so_van_don_chuyen_tiep'),
+            'matHang' => $tenMatHangs,
+        ];
+
+        return view('print_cong-van', $data);
+    }
+
     public function printLabel(Request $request)
     {
         $nguoiNhan = $request->input('nguoiNhan');
@@ -51,13 +99,13 @@ class PrintInDonHangController
         $goiHang = $request->input('goiHangs');
         $matHang = $request->input('matHangs');
         $daiLy = DaiLy::where('id', $request->input('dai_ly_id'))
-                        ->first([
-                            'id',
-                            'ten_dai_ly as ten',
-                            'phone as so_dien_thoai',
-                            'dia_chi',
-                        ])
-                        ?->toArray();
+            ->first([
+                'id',
+                'ten_dai_ly as ten',
+                'phone as so_dien_thoai',
+                'dia_chi',
+            ])
+            ?->toArray();
 
         $total = 0;
         foreach ($matHang as $mh) {

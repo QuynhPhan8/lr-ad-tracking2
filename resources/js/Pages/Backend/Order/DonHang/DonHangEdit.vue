@@ -196,6 +196,24 @@ const tySuatLoiNhuan = computed(() => {
     return 0;
 });
 
+function printSPM() {
+    form.transform((data) => data)
+        .post(route('backend.donhang.print_spm'), {
+            onFinish: () => {
+                form.transform((data) => data)
+            },
+        })
+}
+
+function printCongVan() {
+    form.transform((data) => data)
+        .post(route('backend.donhang.print_cong_van'), {
+            onFinish: () => {
+                form.transform((data) => data)
+            },
+        })
+}
+
 function printLabel() {
     form.transform((data) => data)
         .post(route('backend.donhang.print_label'), {
@@ -500,7 +518,11 @@ watch(
                 <div class="md:col-span-3">
                     <GCard>
                         <div class="grid-col-3">
-                            <button class="button is-primary btn-print float-end " @click.prevent="printLabel">
+                            <button class="button is-primary btn-print float-end " @click.prevent="printSPM">
+                                {{ __('In SPM') }}</button>
+                            <button class="button is-primary btn-print float-end mr-1" @click.prevent="printCongVan">
+                                {{ __('In Công Văn') }}</button>
+                            <button class="button is-primary btn-print float-end mr-1" @click.prevent="printLabel">
                                 {{ __('In Label') }}</button>
                             <button class="button is-primary btn-print float-end mr-1" @click.prevent="printBill">
                                 {{ __('In Bill') }}</button>
