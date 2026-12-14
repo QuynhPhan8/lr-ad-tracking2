@@ -108,6 +108,23 @@ function printBill() {
         donHang: props.donHang,
     })
 }
+function printSPM() {
+    form.transform((data) => data)
+        .post(route('backend.donhang.print_spm'), {
+            onFinish: () => {
+                form.transform((data) => data)
+            },
+        })
+}
+
+function printCongVan() {
+    form.transform((data) => data)
+        .post(route('backend.donhang.print_cong_van'), {
+            onFinish: () => {
+                form.transform((data) => data)
+            },
+        })
+}
 function printDebit() {
     preparePrint('debit');
 
@@ -326,10 +343,15 @@ function submitForm() {
                 <div class="md:col-span-3">
                     <GCard>
                         <div class="grid-col-3">
+                            <button class="button is-primary btn-print float-end " @click.prevent="printSPM">
+                                {{ __('In SPM') }}</button>
+                            <button class="button is-primary btn-print float-end mr-1" @click.prevent="printCongVan">
+                                {{ __('In Công Văn') }}</button>
                             <button class="button is-primary btn-print float-end mr-1" @click.prevent="printBill">
                                 {{ __('In Bill') }}</button>
                             <button class="button is-primary btn-print float-end mr-1" @click.prevent="printInvoice">
                                 {{ __('In Invoice') }}</button>
+                            
                         </div><br>
                         <template #title>{{ formTitle }}</template>
                         <div class="grid md:grid-cols-2 gap-3">

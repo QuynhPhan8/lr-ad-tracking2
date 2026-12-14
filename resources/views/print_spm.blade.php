@@ -2,6 +2,11 @@
     $nguoiNhan = is_array($nguoiNhan ?? null) ? $nguoiNhan : [];
     $maDonHang = $ma_noi_bo ?? '';
     $soKien = max(1, (int) ($soLuong ?? 1));
+    $isDaiLy = (bool) ($isDaiLy ?? false);
+    $logoUrl = $isDaiLy ? ($logoUrl ?? null) : ($logoUrl ?? asset('/uploads/logo-ad.png'));
+    $logoText = $logoText ?? ($isDaiLy ? '' : 'AD EXPRESS');
+    $companyName = $companyName ?? 'AD EXPRESS LOGISTICS';
+    $companyAddress = $companyAddress ?? '17C Đoàn Kết, Phường Tân Sơn Nhì, Thành Phố Hồ Chí Minh - 0368.027.668 - Việt Nam';
 
     $ten = $nguoiNhan['ten'] ?? $nguoiNhan['name'] ?? '';
     $diaChi = $nguoiNhan['dia_chi'] ?? $nguoiNhan['address'] ?? '';
@@ -97,25 +102,29 @@
         }
 
         .logo {
-            width: 27mm;
-            height: 10mm;
-            margin: 0 auto 2mm;
-            background: #f47721;
-            border-radius: 2mm;
+            width: 30mm;
+            height: 16mm;
+            margin: 0 auto 1.5mm;
+            border-right: none;
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
         }
 
-        .logo svg {
-            width: 24mm;
-            height: 8mm;
+        .logo img {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
         }
 
         .logo-text {
             font-size: 12px;
             font-weight: bold;
             text-align: center;
+            word-break: break-word;
         }
 
         .company-cell {
@@ -238,16 +247,14 @@
                     {{-- HEADER --}}
                     <tr class="header">
                         <td class="logo-cell">
-                            <div class="logo">
-                                <svg viewBox="0 0 120 40"
-                                     xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M10 15 H75 V5 L110 20 L75 35 V25 H10 Z"
-                                          fill="#fff"/>
-                                    <path d="M10 15 H68 V25 H10 Z"
-                                          fill="#fff"/>
-                                </svg>
-                            </div>
-                            <div class="logo-text">AD EXPRESS</div>
+                            @if (filled($logoUrl))
+                                <div class="logo">
+                                    <img src="{{ $logoUrl }}" alt="{{ $logoText ?: 'Logo' }}">
+                                </div>
+                            @endif
+                            @if (filled($logoText))
+                                <div class="logo-text">{{ $logoText }}</div>
+                            @endif
                         </td>
 
                         <td class="company-cell">
@@ -256,11 +263,11 @@
                             </div>
 
                             <div class="company-name">
-                                AD EXPRESS LOGISTICS
+                                {{ $companyName }}
                             </div>
 
                             <div class="company-address">
-                                ĐỊA CHỈ CÔNG TY - THÔNG TIN LIÊN HỆ - VIỆT NAM
+                                {{ $companyAddress }}
                             </div>
                         </td>
                     </tr>

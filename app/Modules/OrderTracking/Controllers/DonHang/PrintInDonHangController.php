@@ -8,6 +8,7 @@ use App\Modules\OrderTracking\Models\DonHang;
 use App\Modules\OrderTracking\Models\ThongTinNguoi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Number;
 
 class PrintInDonHangController
@@ -31,6 +32,26 @@ class PrintInDonHangController
                 ->flashError('Số kiện hàng không có dữ liệu.Cần nhập thêm thông tin gói hàng.');
         }
 
+        $user = Auth::user();
+        $isDaiLy = $user && $user->hasRole('dai-ly');
+
+        if ($isDaiLy) {
+            $daiLy = DaiLy::where('user_id', $user->id)->first();
+            $logoUrl = filled($user->profile_photo_path) ? $user->profile_photo_url : null;
+            $logoText = $daiLy?->ten_dai_ly ?: ($user->name ?? '');
+            $companyName = $daiLy?->ten_dai_ly ?: ($user->name ?? '');
+            $companyAddress = implode(' - ', array_filter([
+                $daiLy?->dia_chi,
+                $daiLy?->phone,
+                'Việt Nam',
+            ], fn ($value) => filled($value)));
+        } else {
+            $logoUrl = asset('/uploads/logo-ad.png');
+            $logoText = 'AD EXPRESS';
+            $companyName = 'AD EXPRESS LOGISTICS';
+            $companyAddress = '17C Đoàn Kết, Phường Tân Sơn Nhì, Thành Phố Hồ Chí Minh - 0368.027.668 - Việt Nam';
+        }
+
         $data = [
             'ngay_tao' => $ngayTao,
             'ma_noi_bo' => $request->input('so_van_don_noi_bo'),
@@ -38,6 +59,11 @@ class PrintInDonHangController
             'dich_vu' => $dichVu['ten_dich_vu'] ?? '',
             'nguoiNhan' => $nguoiNhan,
             'soLuong' => count($soLuong),
+            'isDaiLy' => $isDaiLy,
+            'logoUrl' => $logoUrl,
+            'logoText' => $logoText,
+            'companyName' => $companyName,
+            'companyAddress' => $companyAddress,
         ];
 
         return view('print_spm', $data);
