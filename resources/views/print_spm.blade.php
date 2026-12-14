@@ -172,7 +172,7 @@
 
         .label {
             width: 20%;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: bold;
         }
 
@@ -189,7 +189,7 @@
         }
 
         .recipient-address {
-            font-size: 13px;
+            font-size: 16px;
             font-weight: bold;
             line-height: 1.45;
             word-break: break-word;
@@ -201,7 +201,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 4mm;
-            font-size: 13px;
+            font-size: 16px;
             font-weight: 900;
         }
 
@@ -218,7 +218,7 @@
         }
 
         .note {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: bold;
             line-height: 1.8;
             text-transform: uppercase;
