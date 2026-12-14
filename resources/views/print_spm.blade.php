@@ -3,7 +3,8 @@
     $maDonHang = $ma_noi_bo ?? '';
     $soKien = max(1, (int) ($soLuong ?? 1));
     $isDaiLy = (bool) ($isDaiLy ?? false);
-    $logoUrl = $isDaiLy ? ($logoUrl ?? null) : ($logoUrl ?? asset('/uploads/logo-ad.png'));
+    $defaultLogo = settings()->get('site_logo') ?: config('site.logo');
+    $logoUrl = $isDaiLy ? ($logoUrl ?? null) : ($logoUrl ?? (filled($defaultLogo) ? asset($defaultLogo) : null));
     $logoText = $logoText ?? ($isDaiLy ? '' : 'AD EXPRESS');
     $companyName = $companyName ?? 'AD EXPRESS LOGISTICS';
     $companyAddress = $companyAddress ?? '17C Đoàn Kết, Phường Tân Sơn Nhì, Thành Phố Hồ Chí Minh - 0368.027.668 - Việt Nam';

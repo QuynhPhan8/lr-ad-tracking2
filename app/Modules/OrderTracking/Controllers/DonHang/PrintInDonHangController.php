@@ -46,7 +46,12 @@ class PrintInDonHangController
                 'Việt Nam',
             ], fn ($value) => filled($value)));
         } else {
-            $logoUrl = asset('/uploads/logo-ad.png');
+            $appLogo = settings()->get('site_logo');
+            if (empty($appLogo)) {
+                $appLogo = config('site.logo');
+            }
+
+            $logoUrl = filled($appLogo) ? asset($appLogo) : null;
             $logoText = 'AD EXPRESS';
             $companyName = 'AD EXPRESS LOGISTICS';
             $companyAddress = '17C Đoàn Kết, Phường Tân Sơn Nhì, Thành Phố Hồ Chí Minh - 0368.027.668 - Việt Nam';
